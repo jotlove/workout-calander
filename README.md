@@ -8,6 +8,7 @@ A React Native (Expo) app for iOS and Android that logs strength-training style 
 - Per-day list of exercises; tap to edit
 - Add / edit / delete exercises with validation
 - Local SQLite persistence (WAL mode, indexed by date)
+- Full-screen **App Open** ad (Google AdMob) when the app launches and when it returns from the background
 
 ## Prerequisites
 
@@ -69,6 +70,22 @@ Table `workout_exercises`:
 - **@react-navigation/native** + **native-stack** — navigation
 - **react-native-calendars** — calendar UI
 - **react-native-safe-area-context** — safe areas on notched devices
+
+## Ads (beta / production)
+
+Ads use **Google AdMob** via `react-native-google-mobile-ads`. They run only in a **development or release build** on a device—not in **Expo Go**.
+
+- **Test ads** are used automatically in `__DEV__` builds.
+- Before release, create an [AdMob](https://admob.google.com/) app, add **App Open** ad units, and set your unit IDs in `src/ads/adUnits.ts`. Update `app.json` plugin `androidAppId` / `iosAppId` to your real AdMob **application** IDs (not ad unit IDs).
+
+After changing native ad config, rebuild:
+
+```bash
+npx expo prebuild
+npx expo run:ios --device
+# or
+npx expo run:android
+```
 
 ## Troubleshooting
 
