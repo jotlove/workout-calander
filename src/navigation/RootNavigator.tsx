@@ -1,6 +1,7 @@
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
+import { AdFreeScreen } from '../screens/AdFreeScreen';
 import { CalendarScreen } from '../screens/CalendarScreen';
 import { DayWorkoutsScreen } from '../screens/DayWorkoutsScreen';
 import { ExerciseEditorScreen } from '../screens/ExerciseEditorScreen';
@@ -41,6 +42,7 @@ export function RootNavigator() {
           options={{ title: 'Day' }}
         />
         <Stack.Screen name="ExerciseEditor" component={ExerciseEditorScreen} />
+        <Stack.Screen name="AdFree" component={AdFreeScreen} options={{ title: 'Ad-free' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

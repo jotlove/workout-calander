@@ -28,18 +28,41 @@ npm install
 
 ## Run the app
 
-Start the Metro bundler:
+### iPhone (USB) — recommended workflow
+
+Debug builds **do not include JavaScript in the .ipa**; they load it from Metro on your Mac. If Metro is not running (or the phone cannot reach it), the app looks broken.
+
+**One-time native rebuild** (after adding libraries like ads or IAP):
+
+```bash
+npm install
+npx expo prebuild
+cd ios && pod install && cd ..
+npm run ios:device
+```
+
+**Every day** (JavaScript-only changes):
+
+```bash
+npm run start:tunnel
+```
+
+Leave that terminal open. On the iPhone, open **workout-calendar** from the home screen. When iOS asks to allow **local network** access, tap **Allow**. If the dev menu appears, the phone is connected.
+
+**Works without Metro** (standalone test build):
+
+```bash
+npm run ios:release
+```
+
+### Simulator / Android
 
 ```bash
 npm start
 ```
 
-Then:
-
-- **iOS simulator**: press `i` in the terminal, or run `npm run ios`
-- **Android emulator**: press `a`, or run `npm run android`
-
-If prompted, install the Expo CLI / dev tools as suggested in the terminal.
+- **iOS simulator**: press `i`, or `npm run ios`
+- **Android emulator**: press `a`, or `npm run android`
 
 ## Project layout
 
@@ -78,7 +101,17 @@ Ads use **Google AdMob** via `react-native-google-mobile-ads`. They run only in 
 - **Test ads** are used automatically in `__DEV__` builds.
 - Before release, create an [AdMob](https://admob.google.com/) app, add **App Open** ad units, and set your unit IDs in `src/ads/adUnits.ts`. Update `app.json` plugin `androidAppId` / `iosAppId` to your real AdMob **application** IDs (not ad unit IDs).
 
-After changing native ad config, rebuild:
+### Ad-free purchase
+
+Users can buy a **one-time, non-consumable** “Remove ads” product via **expo-iap** (Calendar → **Remove ads**).
+
+1. In [App Store Connect](https://appstoreconnect.apple.com/) and [Google Play Console](https://play.google.com/console/), create an in-app product with ID:
+   `com.lovejot02.workoutcalendar.adfree` (must match `src/iap/productIds.ts`).
+2. Type: **non-consumable** (iOS) / **one-time product** (Android).
+3. Use a **sandbox** Apple ID or Play license tester to try purchases before release.
+4. Entitlement is stored locally on the device (`AsyncStorage`); **Restore purchase** re-checks the store account.
+
+After changing native ad or IAP config, rebuild:
 
 ```bash
 npx expo prebuild
@@ -90,7 +123,16 @@ npx expo run:android
 ## Troubleshooting
 
 - **Metro cache issues**: `npx expo start -c`
-- **iOS build errors**: open `ios` folder only if you run `npx expo prebuild`; this template uses **managed Expo**—prefer `expo run:ios` after prebuild if you eject to bare workflow later.
+- **Build succeeds but CLI says “failed to launch” / “not explicitly trusted”**: The app **installed** but iOS blocked opening it. On the iPhone: **Settings → General → VPN & Device Management** → your developer profile → **Trust**. Then open the app from the home screen.
+- **App opens to a red/blank error about the development server**: Run `npm run start:tunnel` on your Mac, allow **local network** on the iPhone, then force-quit and reopen the app.
+- **Developer Mode**: **Settings → Privacy & Security → Developer Mode** must be **On** (restart if prompted).
+- **`xcodebuild` exit code 70 — “iOS 26.5 is not installed”** (physical iPhone): Xcode has the SDK but not the **device support** for your phone’s OS. Fix:
+  1. Connect the iPhone via USB and unlock it.
+  2. Open **Xcode → Settings → Components** (or **Platforms** on older Xcode).
+  3. Download **iOS 26.5** (or let Xcode install support when you open **Window → Devices and Simulators** with the phone connected).
+  4. Update **Xcode** from the App Store if no 26.5 component appears.
+  5. Retry: `npx expo run:ios --device`
+- **iOS build errors**: open `ios/workoutcalendar.xcworkspace` in Xcode and press **Run**—Xcode often downloads missing device support automatically.
 
 ## License
 

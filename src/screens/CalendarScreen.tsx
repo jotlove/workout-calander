@@ -1,9 +1,10 @@
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../components/AppButton';
 import { WorkoutCalendarView } from '../components/WorkoutCalendarView';
+import { useAdFree } from '../context/AdFreeContext';
 import { getDatesWithWorkouts } from '../db/workoutRepository';
 import type { CalendarScreenProps } from '../navigation/types';
 import { colors } from '../theme/colors';
@@ -11,6 +12,7 @@ import type { MarkedDates } from 'react-native-calendars/src/types';
 import { formatDayTitle, todayIsoDate } from '../utils/dateFormat';
 
 export function CalendarScreen({ navigation }: CalendarScreenProps) {
+  const { isAdFree } = useAdFree();
   const [selectedDate, setSelectedDate] = useState(todayIsoDate());
   const [markedDates, setMarkedDates] = useState<MarkedDates>({});
 
@@ -32,7 +34,18 @@ export function CalendarScreen({ navigation }: CalendarScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Workout calendar</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>Workout calendar</Text>
+          {!isAdFree ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => navigation.navigate('AdFree')}
+              hitSlop={8}
+            >
+              <Text style={styles.adFreeLink}>Remove ads</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <Text style={styles.subtitle}>Days with logged exercises show a dot. Tap a day to view or edit.</Text>
 
         <WorkoutCalendarView
@@ -76,11 +89,23 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 32,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 8,
+  },
   title: {
+    flex: 1,
     fontSize: 28,
     fontWeight: '700',
     color: colors.text,
-    marginBottom: 8,
+  },
+  adFreeLink: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.primary,
   },
   subtitle: {
     fontSize: 15,
